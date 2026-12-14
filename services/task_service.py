@@ -20,3 +20,15 @@ def get_all_tasks():
 
 def get_task_by_id(task_id):
     return task_storage.tasks.get(task_id)
+
+def update_task(task_id, task_data):
+    existing_task = task_storage.tasks.get(task_id)
+
+    if existing_task is None:
+        return None
+
+    update_data = task_data.model_dump(exclude_unset=True)
+
+    existing_task.update(update_data)
+
+    return existing_task
