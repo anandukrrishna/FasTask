@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from services.task_service import create_task as create_task_service
+from services.task_service import delete_task as delete_task_service
 from services.task_service import get_all_tasks as get_all_tasks_service
 from services.task_service import get_task_by_id as get_task_by_id_service
 from services.task_service import update_task as update_task_service
@@ -36,3 +37,12 @@ def update_task_endpoint(task_id: int, task_data: TaskUpdate):
         raise HTTPException(status_code=404, detail="Task not found")
 
     return updated_task
+
+@router.delete("/{task_id}")
+def delete_task_endpoint(task_id: int):
+    deleted_task = delete_task_service(task_id)
+
+    if deleted_task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    return deleted_task

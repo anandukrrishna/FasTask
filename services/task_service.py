@@ -32,3 +32,8 @@ def update_task(task_id, task_data):
     existing_task.update(update_data)
 
     return existing_task
+
+
+def delete_task(task_id):
+    deleted_task = task_storage.tasks.pop(task_id, None)
+    return deleted_task
