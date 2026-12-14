@@ -14,3 +14,9 @@ def create_task(task_data):
     task_storage.next_task_id += 1
     return new_task
 
+def get_all_tasks():
+    return list(task_storage.tasks.values())
+    
+
+def get_task_by_id(task_id):
+    return task_storage.tasks.get(task_id)
