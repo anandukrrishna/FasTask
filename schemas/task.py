@@ -24,6 +24,7 @@ class TaskResponse(BaseModel):
     description: str | None
     status: str
     created_at: datetime
+    due_date : datetime
 
 
 class TaskUpdate(BaseModel):
@@ -36,6 +37,9 @@ class TaskUpdate(BaseModel):
     @classmethod
     def validate_status(cls, value):
         allowed_statuses = ["todo", "in_progress", "done"]
+        
+        if value is None:
+            return value
 
         if value not in allowed_statuses:
             raise ValueError("Invalid task status")
