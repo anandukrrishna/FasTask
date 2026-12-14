@@ -7,6 +7,7 @@ class TaskCreate(BaseModel):
     title: str = Field(min_length=3, max_length=100)
     description: str | None = Field(default=None, max_length=500)
     status: str = Field(default="todo")
+    due_date : datetime | None = None
 
     @field_validator("status")
     @classmethod
@@ -24,7 +25,7 @@ class TaskResponse(BaseModel):
     description: str | None
     status: str
     created_at: datetime
-    due_date : datetime
+    due_date : datetime | None
 
 
 class TaskUpdate(BaseModel):
