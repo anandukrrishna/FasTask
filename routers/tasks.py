@@ -1,30 +1,41 @@
-from fastapi import APIRouter, HTTPException
+from typing import Literal
 
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from core.dependencies import get_current_user
 from schemas.task import TaskCreate, TaskPut, TaskResponse, TaskUpdate
-from services.task_service import create_task as create_task_service
-from services.task_service import delete_task as delete_task_service
-from services.task_service import get_all_tasks as get_all_tasks_service
-from services.task_service import get_task_by_id as get_task_by_id_service
-from services.task_service import replace_task as replace_task_service
-from services.task_service import update_task as update_task_service
+from services.task_service import (
+    create_task,
+    delete_task,
+    get_all_tasks,
+    get_task_by_id,
+    replace_task,
+    update_task,
+)
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 
 @router.get("/")
 def get_tasks(
-    skip: int = 0,
-    limit: int = 10,
-    status: str | None = None,
-    sort_by: str = "created_at",
-    order: str = "desc"
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    status: Literal["todo", "in_progress", "done"] | None = None,
+    sort_by: Literal["created_at", "due_date"] = "created_at",
+    order: Literal["asc", "desc"] = "desc",
+    current_user: dict = Depends(get_current_user)
 ):
-    return get_all_tasks_service(skip, limit, status, sort_by, order)
+    return get_all_tasks(
+        current_user["id"], skip, limit, status, sort_by, order
+    )
 
 
 @router.get("/{task_id}")
-def get_task(task_id: int):
-    task = get_task_by_id_service(task_id)
+def get_task(
+    task_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    task = get_task_by_id(task_id, current_user["id"])
 
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -33,35 +44,49 @@ def get_task(task_id: int):
 
 
 @router.post("/", response_model=TaskResponse, status_code=201)
-def create_task_endpoint(task: TaskCreate):
-    return create_task_service(task)
+def create_task_endpoint(
+    task: TaskCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    return create_task(task, current_user["id"])
 
 
 @router.patch("/{task_id}")
-def update_task_endpoint(task_id: int, task_data: TaskUpdate):
-    updated_task = update_task_service(task_id, task_data)
+def update_task_endpoint(
+    task_id: int,
+    task_data: TaskUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    task = update_task(task_id, task_data, current_user["id"])
 
-    if updated_task is None:
+    if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    return updated_task
+    return task
 
 
 @router.delete("/{task_id}", status_code=204)
-def delete_task_endpoint(task_id: int):
-    deleted_task = delete_task_service(task_id)
+def delete_task_endpoint(
+    task_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    task = delete_task(task_id, current_user["id"])
 
-    if deleted_task is None:
+    if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
 
     return None
 
 
 @router.put("/{task_id}")
-def replace_task_endpoint(task_id: int, task_data: TaskPut):
-    updated_task = replace_task_service(task_id, task_data)
+def replace_task_endpoint(
+    task_id: int,
+    task_data: TaskPut,
+    current_user: dict = Depends(get_current_user)
+):
+    task = replace_task(task_id, task_data, current_user["id"])
 
-    if updated_task is None:
+    if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    return updated_task
+    return task

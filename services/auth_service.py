@@ -5,7 +5,6 @@ from storage import users as user_storage
 
 
 def register_user(user_data):
-    global next_user_id
 
     for user in user_storage.users.values():
         if user["email"] == user_data.email.lower():
